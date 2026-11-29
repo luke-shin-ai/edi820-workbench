@@ -1,8 +1,8 @@
 # 「820」: resurrection workbench for dead payment files
 
-Corporate payment files never died. The people and tools that could read them did.
+「820」 does not translate COBOL code. It takes a dead fixed-width payment file that a bank back office still receives and checks whether the money in it agrees with the bank's answer, to the cent. A file is read against its copybook, or a BAI2 statement against its own layout, and the result is a verdict that a stranger can re-run with one command. A model never decides whether the numbers match, and by default it is not called at all.
 
-A bank back office still receives fixed-width payment files from a COBOL era and no longer has anyone who can read them. 「820」 reads a file against its copybook, or a BAI2 statement against its own layout, reconciles it with the bank's answer, and returns a verdict that a stranger can re-run with one command. A model never decides whether the numbers match, and by default it is not called at all.
+Corporate payment files never died. The people and tools that could read them did.
 
 - **Watch it, 2 minutes 41 seconds:** https://youtu.be/65xfo3u-DaU
 - **Click it, no install and no server:** https://luke-shin-ai.github.io/edi820-workbench/demo/
