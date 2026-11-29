@@ -45,12 +45,16 @@ based testing, an MCP server over stdio, and one dependency free HTML screen.
 ## [form] Text description
 
 > As posted on 2026-11-27, the public body opens with three lines of submitter, category and links,
-> then the two paragraphs below, then the hook. The wording is the same as in this file.
+> then the two paragraphs below, then the hook. The wording is the same as in this file. On
+> 2026-11-29 the first paragraph gained one sentence and one clause, so that the difference from a
+> COBOL translator and the cent-level check come before anything else: "It does not translate COBOL
+> code." and "to the cent". Nothing else in the body changed, and the entry stayed at Submitted 5/5.
 
-**In 30 seconds.** A bank back office still receives fixed-width payment files from a COBOL era and
-no longer has anyone who can read them. 「820」 reads the file against its copybook, reconciles it
-with the bank's answer, and returns a verdict a stranger can re-run with one command; a model never
-decides whether the numbers match. Kiro is what made that hold: the spec in
+**In 30 seconds.** It does not translate COBOL code. A bank back office still receives fixed-width
+payment files from a COBOL era and no longer has anyone who can read them. 「820」 reads the file
+against its copybook, reconciles it with the bank's answer to the cent, and returns a verdict a
+stranger can re-run with one command; a model never decides whether the numbers match. Kiro is what
+made that hold: the spec in
 `.kiro/specs/edi820-importer/` is the contract the parser is tested against, five steering files
 carry the finance rules the code may not break, three hooks re-derive the evidence on save, stop and
 task completion, and a reviewer agent over MCP tried to break the claims and found two real defects.
