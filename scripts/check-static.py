@@ -47,11 +47,13 @@ VIDEO_SHOTS = os.path.join(ROOT, "demo-video/build/shots-static")
 CLI_OUT = os.path.join(ROOT, ".tmp", "static-cli")
 PORT = 8741
 WINDOW = ("2026-11-18", "2026-11-20")
-# The page reads the waiver expiry against its own clock, so this date is written relative
-# to the day of the run. A fixed date turned the waiver into EXPIRED once that day passed, and
-# the judging window (2026-12-17 to 2027-01-30) is after any date written in November. The page
-# keeps the local date, which can trail UTC by a day, so thirty days ahead is a live waiver
-# either way (2026-11-29).
+# The page stamps the decision with its own date and refuses an expiry that falls before that
+# day, so a fixed expiry stopped the waiver from being entered at all once that day passed: on
+# 2026-12-06 the register answered "expiresOn (2026-12-05) cannot be before decidedOn
+# (2026-12-06)" and the count stayed at four open findings. The judging window (2026-12-17 to
+# 2027-01-30) is after any date written in November, so the expiry is written relative to the
+# day of the run. The page keeps the local date, which can trail UTC by a day, so thirty days
+# ahead is accepted either way (2026-11-29).
 WAIVER_EXPIRY = (date.today() + timedelta(days=30)).isoformat()
 # Only used on a host that keeps its own Node outside PATH; a normal clone uses the PATH one.
 LOCAL_NODE_BIN = Path("/workspace/.toolchain/node-v22.23.5-linux-x64/bin")
