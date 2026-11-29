@@ -1,5 +1,17 @@
 # Self review, re-scored after the red-team pass (T8)
 
+> **This file is a record, not a description of the submission.** It is the self review of
+> 2026-11-21, with the red-team follow-up of 2026-11-22 appended, and its figures are the ones that
+> were true on those days. It is kept for the history of what was found and fixed, not as the
+> entry's current state.
+>
+> What the entry claims today, and the evidence for each claim, is in `README.md` and
+> `docs/kiro-session-evidence.md`. Three things below are no longer current: the suite is now
+> **334 tests in 25 files** (this file counts 311), the demo video is **2 minutes 41 seconds** at
+> https://youtu.be/65xfo3u-DaU, and the video link in the checklist points at the earlier 2:55 cut
+> (https://youtu.be/rncG1wwqTAM), which is unlisted. Where this file and `README.md` disagree, on a
+> count, a date, a score or a checklist row, `README.md` is current.
+
 Cold scoring of the build as it stands on 2026-11-21 20:30, against the five criteria (each 20%) and
 the submission checklist. The first version of this file scored the artefacts 8.0 average. An
 external review (`gcp-hermes-grand-prize-review.md`, not in the public repository) put the same build

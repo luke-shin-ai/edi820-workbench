@@ -112,6 +112,7 @@ export function renderStaticPage(): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>「820」: reconciliation workbench (runs in this tab)</title>
+<link rel="icon" href="data:," />
 <style>
 ${PAGE_CSS}
 ${STATIC_CSS}

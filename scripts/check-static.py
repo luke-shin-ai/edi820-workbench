@@ -10,7 +10,10 @@ What this checks, all from the built `docs/demo/` directory served over plain HT
      and a release returns the finding to open adjudication;
   5. "Re-derive and compare" prints identical;
   6. after the page loads, no request of any kind leaves the tab (no XHR, no fetch, no beacon),
-     and there are no console or page errors;
+     and there are no console or page errors, including the ones a load itself can raise. The
+     page ships an inline icon (`<link rel="icon" href="data:,">`), so no browser is sent
+     looking for /favicon.ico and none logs its 404 (2026-11-29). The headless shell does not
+     fetch a favicon at all, so that part is checked on the markup, not on the network;
   7. the ghost bar tells the story in money and offers the next tap: on a failing case its button
      opens the total finding, and after a waiver its line reports the human decision (2026-11-27).
 
@@ -29,6 +32,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import date, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -43,6 +47,12 @@ VIDEO_SHOTS = os.path.join(ROOT, "demo-video/build/shots-static")
 CLI_OUT = os.path.join(ROOT, ".tmp", "static-cli")
 PORT = 8741
 WINDOW = ("2026-11-18", "2026-11-20")
+# The page reads the waiver expiry against its own clock, so this date is written relative
+# to the day of the run. A fixed date turned the waiver into EXPIRED once that day passed, and
+# the judging window (2026-12-17 to 2027-01-30) is after any date written in November. The page
+# keeps the local date, which can trail UTC by a day, so thirty days ahead is a live waiver
+# either way (2026-11-29).
+WAIVER_EXPIRY = (date.today() + timedelta(days=30)).isoformat()
 # Only used on a host that keeps its own Node outside PATH; a normal clone uses the PATH one.
 LOCAL_NODE_BIN = Path("/workspace/.toolchain/node-v22.23.5-linux-x64/bin")
 
@@ -116,6 +126,8 @@ def main():
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         console_errors = []
         page_errors = []
+        # Kept from the first load too: a missing favicon logs its 404 here and nowhere else.
+        load_console_errors = []
         requests = []
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda err: page_errors.append(str(err)))
@@ -124,8 +136,15 @@ def main():
         page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
         page.wait_for_function("window.demo && window.demo.state && window.demo.state.run")
         requests_after_load = len(requests)
+        load_console_errors.extend(console_errors)
         console_errors.clear()
         page_errors.clear()
+        icon = page.evaluate("() => document.querySelector('link[rel=icon]')?.getAttribute('href') ?? null")
+        check(
+            "the page carries its own icon, so no browser fetches /favicon.ico",
+            icon == "data:,",
+            f"link rel=icon href={icon}",
+        )
 
         for scenario, spec in SCENARIOS.items():
             expected_status, expected_fp, expected_findings = cli_fingerprint(spec)
@@ -280,7 +299,7 @@ def main():
             refused["entries"] == 0 and "expiry" in refused["toast"],
             json.dumps(refused),
         )
-        page.fill("#l4expires", "2026-12-05")
+        page.fill("#l4expires", WAIVER_EXPIRY)
         page.click("#btnWaive")
         page.wait_for_timeout(250)
         page.evaluate("() => document.getElementById('l4table').scrollIntoView({block: 'center'})")
@@ -295,10 +314,16 @@ def main():
                     chain: document.getElementById('chain').textContent,
                     integrity: window.demo.verifyLedger(window.demo.state.ledger).ok,
                     l4rows: document.querySelectorAll('#l4table tbody tr').length,
+                    expiries: c.entries.filter(e => e.status === 'WAIVED').map(e => e.expiresOn),
                 };
             }"""
         )
         check("a waiver shows as WAIVED in the register", after_waive["counts"]["WAIVED"] == 1, json.dumps(after_waive["counts"]))
+        check(
+            "the waiver is stored with the expiry the panel was given",
+            after_waive["expiries"] == [WAIVER_EXPIRY],
+            json.dumps(after_waive["expiries"]),
+        )
         check("the verdict badge does not change when a finding is waived", after_waive["badge"] == "FAIL", after_waive["badge"])
         check("the ledger chain stays intact after an append", after_waive["integrity"] is True and "intact" in after_waive["chain"], after_waive["chain"])
 
@@ -332,6 +357,7 @@ def main():
         late = requests[requests_after_load:]
         late_bad = [r for r in late if r[2] in ("xhr", "fetch", "beacon", "websocket")]
         check("no request leaves the tab after load", not late_bad, json.dumps(late_bad[:3]))
+        check("no console error while the page loads", not load_console_errors, "; ".join(load_console_errors[:2]))
         check("no console errors", not console_errors, "; ".join(console_errors[:2]))
         check("no page errors", not page_errors, "; ".join(page_errors[:2]))
 
