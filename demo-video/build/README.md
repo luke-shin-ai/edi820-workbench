@@ -4,13 +4,15 @@
 
 | file | what it is |
 |---|---|
-| `820-demo-en.mp4` | the cut: **2:40.97** (160.97 s), 1920×1080, 30 fps, H.264 (~264 kb/s) + AAC 89 kb/s, **7.3 MB**, English narration, burned-in subtitles, no music |
-| `820-demo-en.srt` | 39 subtitle cues, same words and timings as the burn |
+| `820-demo-en.mp4` | the cut: **2:46.96** (166.96 s), 1920×1080, 30 fps, H.264 (~229 kb/s) + AAC 87 kb/s, **6.8 MB**, English narration, burned-in subtitles, no music. The first six seconds are the voxel resurrection opening; the 2:40.97 cut it was built on is in the git history |
+| `820-demo-en.srt` | 42 subtitle cues, the three opening cards then the same words and timings as the burn |
 | `820-thumb.png` | the 1280×720 custom thumbnail on YouTube |
 | `build/README.md` | this file: what is real, how it was made, how to rebuild |
 | `build/config.py` | the shot list: plate, narration, subtitle cues, accent colour, framing (zoom and focus) |
 | `build/plates.py` | builds every 2560×1440 still from real inputs (see below) |
 | `build/build.py` | `seg` / `assemble` / `check` stages (segment render, crossfade, audio mix, subtitle burn, ffprobe) |
+| `build/intro.py` | the six second opening: `tts` / `render` / `join` / `subs` / `check` stages (three voxel plates, crossfades, burned captions, narration when the synthesiser answers, the join to the 2:40.97 cut, the shifted subtitle track) |
+| `build/intro-src/` | the three generated 1672×941 voxel stills the opening is cut from, with `README.md` recording the prompt and the check that they are original |
 | `build/capture_guide.py` | Playwright capture of `docs/demo` at devicePixelRatio 2: the hero, the opened finding, the register after a waiver, the guide bar and the clean run |
 | `build/capture_hd.py`, `capture_states.py` | earlier Playwright captures of the local screen (still used for older plates) |
 | `build/dump-copybook.mjs` | calls the real copybook compiler and prints field offsets, layouts included (used by the copybook plate) |
@@ -30,7 +32,8 @@ library sysroot), so a clone needs no editing. Set `EDI820_ROOT`, `EDI820_NODE_B
 
 | # | shot | source |
 |---|---|---|
-| 1 | the question and the screen (0:00) | `demo-video/screenshots/guide-hero@2x.png`: `docs/demo` in Chromium at 1920×1080, devicePixelRatio 2, scenario S3 |
+| 0 | the resurrection opening (0:00 to 0:06) | `build/intro-src/frame1-dead-stone.png`, `frame2-spec-beam.png`, `frame3-awake.png`: generated voxel stills, held still, joined with 0.35 s crossfades; captions drawn in `intro.ass` |
+| 1 | the question and the screen (0:06) | `demo-video/screenshots/guide-hero@2x.png`: `docs/demo` in Chromium at 1920×1080, devicePixelRatio 2, scenario S3 |
 | 2 | the money sentence and the guide bar | the same capture, framed tighter |
 | 3 | the amount is shown, not described | `guide-finding@2x.png`: after the guide's `Open the total finding` tap; bytes 24 to 36 of payment record 10 lit in column three |
 | 4 | a person waives the finding, the verdict stays FAIL | `guide-bar-waived@2x.png` and `guide-l4-waived@2x.png`, with badge, counts and chain read from `shots-static/static-l4.json` |
@@ -60,6 +63,11 @@ python3 make_tts.py               # edge-tts en-US-AndrewNeural at +6%, one mp3 
 python3 build.py seg              # one fixed-frame segment per shot
 python3 build.py assemble         # xfade, narration on a sample-accurate timeline, subtitle burn
 python3 build.py check            # duration, size, streams, cue count
+python3 intro.py tts              # the three opening lines (skipped while the voice service refuses)
+python3 intro.py render           # plates, crossfades, captions, six seconds exactly
+python3 intro.py join             # intro + 820-demo-en.mp4 -> 820-demo-en-v2.mp4
+python3 intro.py subs             # the 42 cue track, the main cut's 39 moved by 6 s
+python3 intro.py check            # 1920x1080, under 180 s, under 25 MB
 ```
 
 (`LD_LIBRARY_PATH` is only needed in this build sandbox, where Chromium's ATK libraries were fetched
@@ -72,15 +80,16 @@ deleted, because `build.py seg` keeps existing segments.
 
 ## Verified
 
-- duration 160.97 s (2:40.97), under the 180 s rule
+- duration 166.96 s (2:46.96), under the 180 s rule
 - 1920×1080, 30 fps, yuv420p, H.264 + AAC, `+faststart`
-- 7.3 MB, under YouTube's 25 MB upload limit
-- 39 subtitle cues; every cue is inside its shot's narration window (built from the same timeline)
-- no em dash, en dash, minus sign, middle dot, arrow, emoji or stock phrase in the narration or the cues (checked against `config.py` and the rendered `.srt`)
+- 6.8 MB, under YouTube's 25 MB upload limit
+- 42 subtitle cues; every cue is inside its shot's narration window (built from the same timeline), and the three opening cues are the cards burned at 0:00 to 0:06
+- no em dash, en dash, minus sign, middle dot, arrow, emoji or stock phrase in the narration or the cues (checked against `config.py`, `intro.py` and the rendered `.srt`)
 - nothing moves inside a shot: the plate is cropped to the shot's framing and scaled once
 - 0 page errors across the browser capture
 - the numbers on screen match the files and the captured stdout: 1,284,550.00 declared, 1,284,450.00 summed, -100.00 delta, 4 findings, bytes 24 to 36 of payment record 10, 33 requirements, 334 tests in 25 files, 31 properties, fingerprint `7af64454...` on the FAIL case and `c459b81b...` on the verify shot
-- published on YouTube on 2026-11-27 (https://youtu.be/65xfo3u-DaU) with the custom thumbnail and the English SRT track; the 2026-11-22 cut is unlisted
+- published on YouTube on 2026-12-02 (https://youtu.be/qqspAG5b7rI) as public, with the custom thumbnail and the English SRT track; the 2026-11-27 cut (https://youtu.be/65xfo3u-DaU) is unlisted, and the 2026-11-22 cut before it as well
+- the opening's three stills are generated images, not photographs or third-party assets; `intro-src/README.md` records what was asked for and what was checked
 
 ## Not verified
 

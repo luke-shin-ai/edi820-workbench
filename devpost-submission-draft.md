@@ -128,7 +128,7 @@ to reuse it.
 ## [form] Links
 
 - Repository: https://github.com/luke-shin-ai/edi820-workbench (public GitHub, Apache-2.0, `.kiro/` at the root)
-- Video: https://youtu.be/65xfo3u-DaU (public, 2 minutes 41 seconds / 160.97 s, recorded 2026-11-27, 1920x1080 30 fps, English narration, burned-in English captions, and an English subtitle track published in the player; the 2026-11-22 cut at youtu.be/rncG1wwqTAM is unlisted)
+- Video: https://youtu.be/qqspAG5b7rI (public, 2 minutes 46.96 seconds / 166.96 s, recorded 2026-12-02, 1920x1080 30 fps, English narration, burned-in English captions, and an English subtitle track published in the player; it opens on six seconds of original voxel art, with the running page from 0:06. The 2026-11-27 cut at youtu.be/65xfo3u-DaU and the 2026-11-22 cut at youtu.be/rncG1wwqTAM are unlisted)
 - Working application: https://luke-shin-ai.github.io/edi820-workbench/demo/ , the static build in
   `docs/demo/index.html` ("Runs in this tab"). It is the same engine compiled for the browser, so
   nothing is uploaded and the verdict still comes from code. The local server build
@@ -343,8 +343,9 @@ copybook dialect page, which is the document a finance team would actually read 
 
 ### 9. What the video shows
 
-The public cut is two minutes 41 seconds (2:41), English narration and burned-in subtitles, no
-music, and it opens on the running page rather than a terminal; README "Watch it" has its shot list.
+The public cut is two minutes 46.96 seconds (2:47), English narration and burned-in subtitles, no
+music. It opens on six seconds of original voxel art and reaches the running page at 0:06, not a
+terminal; README "Watch it" has its shot list.
 The shot list below describes the 2026-11-22 cut (2:55.30, 175.3 s), now unlisted, which this draft
 was written against:
 
@@ -470,5 +471,5 @@ Five boundaries are stated here so a judge does not have to find them:
 4. **Hosting.** The static build is verified in a browser and is live on GitHub Pages at
    https://luke-shin-ai.github.io/edi820-workbench/demo/. The CLI, the local screen and the MCP
    server are not reachable from a URL.
-5. **The video.** The public cut is 2:41 with a synthesised voice, so nobody has watched it end to
+5. **The video.** The public cut is 2:47 with a synthesised voice, so nobody has watched it end to
    end with a human ear, and the IDE surface (as opposed to the CLI) was not part of the build.

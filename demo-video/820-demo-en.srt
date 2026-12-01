@@ -1,156 +1,168 @@
 1
-00:00:00,450 --> 00:00:03,068
-This is the browser, not a slide.
+00:00:00,400 --> 00:00:02,100
+820. Dead since 1980.
 
 2
-00:00:03,148 --> 00:00:07,693
-A back office still receives fixed-width payment files from a COBOL era.
+00:00:02,300 --> 00:00:04,220
+Kiro specs. Revived in writing.
 
 3
-00:00:07,773 --> 00:00:13,475
-Nobody left there can read them. The first line is not code, it is money.
+00:00:04,550 --> 00:00:05,900
+Awake, to the cent.
 
 4
-00:00:13,555 --> 00:00:18,100
-The trailer declares 1,284,550.00 dollars, its details add up to 100 less.
+00:00:06,450 --> 00:00:09,068
+This is the browser, not a slide.
 
 5
-00:00:18,180 --> 00:00:19,642
-The verdict is fail.
+00:00:09,148 --> 00:00:13,693
+A back office still receives fixed-width payment files from a COBOL era.
 
 6
-00:00:20,072 --> 00:00:24,573
-Under it, the program that kept those totals speaks, and offers the next tap.
+00:00:13,773 --> 00:00:19,475
+Nobody left there can read them. The first line is not code, it is money.
 
 7
-00:00:24,653 --> 00:00:28,173
-Press it and the amount is not described, it is shown.
+00:00:19,555 --> 00:00:24,100
+The trailer declares 1,284,550.00 dollars, its details add up to 100 less.
 
 8
-00:00:28,253 --> 00:00:32,100
-Bytes 24 to 36 of payment record 10, lit in column three.
+00:00:24,180 --> 00:00:25,642
+The verdict is fail.
 
 9
-00:00:32,180 --> 00:00:37,008
-The copybook field name and the value as read. The claim is checkable, not asserted.
+00:00:26,072 --> 00:00:30,573
+Under it, the program that kept those totals speaks, and offers the next tap.
 
 10
-00:00:37,438 --> 00:00:40,022
-A person can accept the gap.
+00:00:30,653 --> 00:00:34,173
+Press it and the amount is not described, it is shown.
 
 11
-00:00:40,102 --> 00:00:45,794
-The register takes an owner, a reason, a compensating control and an expiry.
+00:00:34,253 --> 00:00:38,100
+Bytes 24 to 36 of payment record 10, lit in column three.
 
 12
-00:00:45,874 --> 00:00:49,790
-One hash-chained entry is appended; the verdict stays fail.
+00:00:38,180 --> 00:00:43,008
+The copybook field name and the value as read. The claim is checkable, not asserted.
 
 13
-00:00:49,870 --> 00:00:54,230
-A person can accept a gap, never edit the answer.
+00:00:43,438 --> 00:00:46,022
+A person can accept the gap.
 
 14
-00:00:54,660 --> 00:00:56,948
-The work started from a spec.
+00:00:46,102 --> 00:00:51,794
+The register takes an owner, a reason, a compensating control and an expiry.
 
 15
-00:00:57,028 --> 00:01:01,289
-33 requirements in EARS form, a design, and a task list.
+00:00:51,874 --> 00:00:55,790
+One hash-chained entry is appended; the verdict stays fail.
 
 16
-00:01:01,369 --> 00:01:05,631
-Task 7.1 asked for the exception register, requirements 8.1 to 8.8.
+00:00:55,870 --> 00:01:00,230
+A person can accept a gap, never edit the answer.
 
 17
-00:01:05,711 --> 00:01:11,551
-A Kiro CLI session with the implementer agent wrote it: 384 lines, 38 unit tests.
+00:01:00,660 --> 00:01:02,948
+The work started from a spec.
 
 18
-00:01:11,631 --> 00:01:15,892
-The spec was the contract, and it is in the repository.
+00:01:03,028 --> 00:01:07,289
+33 requirements in EARS form, a design, and a task list.
 
 19
-00:01:16,322 --> 00:01:19,961
-Five steering files set the rules before the code.
+00:01:07,369 --> 00:01:11,631
+Task 7.1 asked for the exception register, requirements 8.1 to 8.8.
 
 20
-00:01:20,041 --> 00:01:24,094
-Amounts are bigint minor units with a currency, never floats.
+00:01:11,711 --> 00:01:17,551
+A Kiro CLI session with the implementer agent wrote it: 384 lines, 38 unit tests.
 
 21
-00:01:24,174 --> 00:01:28,227
-That rule reaches the parser, the reconciler and the register.
+00:01:17,631 --> 00:01:21,892
+The spec was the contract, and it is in the repository.
 
 22
-00:01:28,307 --> 00:01:33,186
-Steering here is not documentation. It is why the numbers are exact.
+00:01:22,322 --> 00:01:25,961
+Five steering files set the rules before the code.
 
 23
-00:01:33,616 --> 00:01:35,590
-Three hooks ran inside those sessions.
+00:01:26,041 --> 00:01:30,094
+Amounts are bigint minor units with a currency, never floats.
 
 24
-00:01:35,670 --> 00:01:37,644
-A file save ran the tests.
+00:01:30,174 --> 00:01:34,227
+That rule reaches the parser, the reconciler and the register.
 
 25
-00:01:37,724 --> 00:01:41,409
-The stop hook re-derived the newest verdict and compared the fingerprint.
+00:01:34,307 --> 00:01:39,186
+Steering here is not documentation. It is why the numbers are exact.
 
 26
-00:01:41,489 --> 00:01:46,544
-Every firing is a line in a committed log, not a claim in a write-up.
+00:01:39,616 --> 00:01:41,590
+Three hooks ran inside those sessions.
 
 27
-00:01:46,974 --> 00:01:50,177
-What a byte means comes from a COBOL copybook.
+00:01:41,670 --> 00:01:43,644
+A file save ran the tests.
 
 28
-00:01:50,257 --> 00:01:54,920
-One 100-byte area, two meanings: the payment, and the trailer declared with REDEFINES.
+00:01:43,724 --> 00:01:47,409
+The stop hook re-derived the newest verdict and compared the fingerprint.
 
 29
-00:01:55,000 --> 00:01:59,662
-The type byte picks the layout, and the other fields are never decoded.
+00:01:47,489 --> 00:01:52,544
+Every firing is a line in a committed log, not a claim in a write-up.
 
 30
-00:02:00,092 --> 00:02:03,054
-BAI2 statements carry their own layout and need no copybook.
+00:01:52,974 --> 00:01:56,177
+What a byte means comes from a COBOL copybook.
 
 31
-00:02:03,134 --> 00:02:06,705
-One credit is missing and there is a 25 dollar bank fee.
+00:01:56,257 --> 00:02:00,920
+One 100-byte area, two meanings: the payment, and the trailer declared with REDEFINES.
 
 32
-00:02:06,785 --> 00:02:10,356
-The delta names both parts, not one number pulled from the air.
+00:02:01,000 --> 00:02:05,662
+The type byte picks the layout, and the other fields are never decoded.
 
 33
-00:02:10,786 --> 00:02:15,361
-One command re-derives the verdict from the recorded inputs.
+00:02:06,092 --> 00:02:09,054
+BAI2 statements carry their own layout and need no copybook.
 
 34
-00:02:15,441 --> 00:02:21,050
-Same fingerprint, same verdict, and the report file is not touched.
+00:02:09,134 --> 00:02:12,705
+One credit is missing and there is a 25 dollar bank fee.
 
 35
-00:02:21,480 --> 00:02:25,176
-334 tests in 25 files, 31 of them properties.
+00:02:12,785 --> 00:02:16,356
+The delta names both parts, not one number pulled from the air.
 
 36
-00:02:25,256 --> 00:02:30,629
-A truncated record used to pass with zero findings; it now reports incomplete.
+00:02:16,786 --> 00:02:21,361
+One command re-derives the verdict from the recorded inputs.
 
 37
-00:02:30,709 --> 00:02:31,888
-It exits non-zero.
+00:02:21,441 --> 00:02:27,050
+Same fingerprint, same verdict, and the report file is not touched.
 
 38
-00:02:32,318 --> 00:02:38,515
-For a finance team this replaces retyping a payment file into a spreadsheet.
+00:02:27,480 --> 00:02:31,176
+334 tests in 25 files, 31 of them properties.
 
 39
-00:02:38,595 --> 00:02:40,446
+00:02:31,256 --> 00:02:36,629
+A truncated record used to pass with zero findings; it now reports incomplete.
+
+40
+00:02:36,709 --> 00:02:37,888
+It exits non-zero.
+
+41
+00:02:38,318 --> 00:02:44,515
+For a finance team this replaces retyping a payment file into a spreadsheet.
+
+42
+00:02:44,595 --> 00:02:46,446
 820. Resurrection. Apache 2.0.
 

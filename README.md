@@ -1,10 +1,12 @@
 # 「820」: resurrection workbench for dead payment files
 
+![Voxel art: a tombstone carved 820 in a small cemetery at night, lit by a beam from a sheet of paper, with a cube ghost and three ledger bars awake beside it](docs/images/kiroween-resurrection-banner.png)
+
 「820」 does not translate COBOL code. It takes a dead fixed-width payment file that a bank back office still receives and checks whether the money in it agrees with the bank's answer, to the cent. A file is read against its copybook, or a BAI2 statement against its own layout, and the result is a verdict that a stranger can re-run with one command. A model never decides whether the numbers match, and by default it is not called at all.
 
 Corporate payment files never died. The people and tools that could read them did.
 
-- **Watch it, 2 minutes 41 seconds:** https://youtu.be/65xfo3u-DaU
+- **Watch it, 2 minutes 47 seconds:** https://youtu.be/qqspAG5b7rI
 - **Click it, no install and no server:** https://luke-shin-ai.github.io/edi820-workbench/demo/
 - **Check it:** 334 tests in 25 files, 31 of them properties; `npm run check:claims` compares every count this file states with the code
 - **Built with Kiro, Kiroween 2026, Resurrection category:** a spec of 33 requirements in EARS form, five steering files, three hooks, a reviewer agent over MCP, and the committed Kiro sessions that show each of them running
@@ -45,7 +47,7 @@ Verdicts: `PASS` (every check agreed), `INCOMPLETE` (a parse issue left bytes un
 
 ## Watch it
 
-**https://youtu.be/65xfo3u-DaU** (public, 2 minutes 41 seconds). The same file is `demo-video/820-demo-en.mp4`, 2 minutes 41 seconds, 1920x1080, English narration and burned-in subtitles, no music. It opens on the running page, not a terminal: the money sentence, the `COBOL GHOST` guide bar, bytes 24 to 36 of the first finding, and the register after a waiver with the verdict still FAIL. Then the spec and the steering files as documents read from `.kiro`, the hook log from a real Kiro session, the bank copybook with its two `REDEFINES` layouts, the BAI2 delta, `verify`, the test suite (334 in 25 files), and the end card. The 2026-11-22 cut is unlisted; it opened with the hook log and predates the guide bar. Script and shot list: `demo-video/build/README.md`.
+**https://youtu.be/qqspAG5b7rI** (public, 2 minutes 46.96 seconds). The same file is `demo-video/820-demo-en.mp4`, 2 minutes 46.96 seconds, 1920x1080, English narration and burned-in subtitles, no music. It opens on six seconds of original voxel art, drawn for this entry and holding no third-party asset: a tombstone carved 820, dead, then lit by a spec, then awake. From 0:06 it is the running page, not a terminal: the money sentence, the `COBOL GHOST` guide bar, bytes 24 to 36 of the first finding, and the register after a waiver with the verdict still FAIL. Then the spec and the steering files as documents read from `.kiro`, the hook log from a real Kiro session, the bank copybook with its two `REDEFINES` layouts, the BAI2 delta, `verify`, the test suite (334 in 25 files), and the end card. The 2026-11-27 cut is unlisted; it opened on the running page with no opening, and the 2026-11-22 cut before it opened with the hook log. Script and shot list: `demo-video/build/README.md`.
 ## Try it with no server
 
 **https://luke-shin-ai.github.io/edi820-workbench/demo/** runs the same build from GitHub Pages.

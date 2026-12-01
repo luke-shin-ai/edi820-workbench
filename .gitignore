@@ -47,6 +47,12 @@ demo-video/build/tts/
 demo-video/build/*.wav
 demo-video/build/*.ass
 demo-video/build/video_only.mp4
+demo-video/build/intro.mp4
+demo-video/build/intro-video.mp4
+demo-video/build/intro-plates/
+demo-video/build/intro-segs/
+demo-video/build/intro-check/
 
 # python caches from the video build scripts
 __pycache__/
+demo-video/build/intro-timings.json
