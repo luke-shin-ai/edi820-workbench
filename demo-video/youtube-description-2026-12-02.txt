@@ -1,6 +1,6 @@
 「820」 reads fixed-width 820/823 payment files and BAI2 bank statements from their COBOL copybooks, reconciles them with the bank side, and re-checks the verdict from the recorded bytes. These are positional fixed-width files, not the ANSI X12 transaction set that carries the same 820/823 numbers: no ST*820 segment file is read here.
 
-Recorded 2026-12-02. The dead format comes back first: six seconds of original voxel art, a tombstone carved 820 lit by a spec, then the running page at 0:06. The payment control trailer declares 1,284,550.00 USD, its ten detail records add up to 1,284,450.00 USD, and finding 1 is bytes 24 to 36 of payment record 10. A person can waive that finding, and the verdict stays FAIL. The spec and the steering files in .kiro are shown as they are in the repository.
+Recorded 2026-12-02. The dead format comes back first: six narrated seconds of original voxel art, a tombstone carved 820 lit by a spec, then the running page at 0:06. The payment control trailer declares 1,284,550.00 USD, its ten detail records add up to 1,284,450.00 USD, and finding 1 is bytes 24 to 36 of payment record 10. A person can waive that finding, and the verdict stays FAIL. The spec and the steering files in .kiro are shown as they are in the repository.
 
 334 tests in 25 files, 31 of them properties. The register is a keyless SHA-256 chain, so it detects an edit rather than preventing one, and anyone who can write the ledger file can recompute the chain and the head. An outside anchor is a roadmap item.
 

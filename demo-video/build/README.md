@@ -11,7 +11,7 @@
 | `build/config.py` | the shot list: plate, narration, subtitle cues, accent colour, framing (zoom and focus) |
 | `build/plates.py` | builds every 2560×1440 still from real inputs (see below) |
 | `build/build.py` | `seg` / `assemble` / `check` stages (segment render, crossfade, audio mix, subtitle burn, ffprobe) |
-| `build/intro.py` | the six second opening: `tts` / `render` / `join` / `subs` / `check` stages (three voxel plates, crossfades, burned captions, narration when the synthesiser answers, the join to the 2:40.97 cut, the shifted subtitle track) |
+| `build/intro.py` | the six second opening: `tts` / `render` / `join` / `subs` / `check` stages (three voxel plates, crossfades, burned captions, three spoken lines in the body's voice at `+6%`, the join to the 2:40.97 cut, the shifted subtitle track) |
 | `build/intro-src/` | the three generated 1672×941 voxel stills the opening is cut from, with `README.md` recording the prompt and the check that they are original |
 | `build/capture_guide.py` | Playwright capture of `docs/demo` at devicePixelRatio 2: the hero, the opened finding, the register after a waiver, the guide bar and the clean run |
 | `build/capture_hd.py`, `capture_states.py` | earlier Playwright captures of the local screen (still used for older plates) |
@@ -63,7 +63,7 @@ python3 make_tts.py               # edge-tts en-US-AndrewNeural at +6%, one mp3 
 python3 build.py seg              # one fixed-frame segment per shot
 python3 build.py assemble         # xfade, narration on a sample-accurate timeline, subtitle burn
 python3 build.py check            # duration, size, streams, cue count
-python3 intro.py tts              # the three opening lines (skipped while the voice service refuses)
+python3 intro.py tts              # the three opening lines, trimmed to the speech
 python3 intro.py render           # plates, crossfades, captions, six seconds exactly
 python3 intro.py join             # intro + 820-demo-en.mp4 -> 820-demo-en-v2.mp4
 python3 intro.py subs             # the 42 cue track, the main cut's 39 moved by 6 s
@@ -88,10 +88,12 @@ deleted, because `build.py seg` keeps existing segments.
 - nothing moves inside a shot: the plate is cropped to the shot's framing and scaled once
 - 0 page errors across the browser capture
 - the numbers on screen match the files and the captured stdout: 1,284,550.00 declared, 1,284,450.00 summed, -100.00 delta, 4 findings, bytes 24 to 36 of payment record 10, 33 requirements, 334 tests in 25 files, 31 properties, fingerprint `7af64454...` on the FAIL case and `c459b81b...` on the verify shot
-- published on YouTube on 2026-12-02 (https://youtu.be/qqspAG5b7rI) as public, with the custom thumbnail and the English SRT track; the 2026-11-27 cut (https://youtu.be/65xfo3u-DaU) is unlisted, and the 2026-11-22 cut before it as well
+- published on YouTube on 2026-12-02 (https://youtu.be/1_-7Auug7-s) as public, with the custom thumbnail and the English SRT track; the first 2026-12-02 upload, which had a silent opening (https://youtu.be/qqspAG5b7rI), is private; the 2026-11-27 cut (https://youtu.be/65xfo3u-DaU) is unlisted, and the 2026-11-22 cut before it as well
+- the opening carries speech in 0.40 to 1.95 s, 2.35 to 3.98 s and 4.55 to 5.26 s (ffmpeg volumedetect on 0 to 1.9, 2.3 to 4.0 and 4.5 to 5.3 s: mean -20.3, -22.5 and -21.0 dB), and 5.4 to 6.0 s is silence so the body's first line starts clean
 - the opening's three stills are generated images, not photographs or third-party assets; `intro-src/README.md` records what was asked for and what was checked
 
 ## Not verified
 
 - Watching it end to end with a human ear. The narration is synthesised and the timing is generated
-  from measured mp3 durations, not from listening.
+  from the measured end of each line's speech, not from listening; the opening's audio was checked
+  by level (it is present in all three windows), not by hearing the words.

@@ -18,6 +18,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import wave
 from array import array
 
@@ -35,6 +36,10 @@ FF = imageio_ffmpeg.get_ffmpeg_exe()
 W, H, FPS = 1920, 1080, 30
 XFADE = 0.35
 TOTAL = 6.0
+# The opening speaks in the same voice and at the same pace as make_tts.py, so the
+# speaker does not change at the six second seam.
+VOICE = "en-US-AndrewNeural"
+RATE = "+6%"
 PLATES = [
     ("intro1", "frame1-dead-stone.png", 2.50, 0.00),
     ("intro2", "frame2-spec-beam.png", 2.50, 2.15),
@@ -43,7 +48,7 @@ PLATES = [
 LINES = [
     ("intro-a", "Dead since 1980.", 0.40),
     ("intro-b", "Revived by a Kiro spec.", 2.35),
-    ("intro-c", "Awake.", 4.35),
+    ("intro-c", "Awake.", 4.55),
 ]
 INTRO = os.path.join(WORK, "intro.mp4")
 MAIN = os.path.join(OUT, "820-demo-en.mp4")
@@ -61,26 +66,56 @@ def probe_duration(path):
     return d
 
 
+def speech_wav(mp3, out_wav, sr=48000):
+    """Decodes a synthesis and writes it as mono wav cut after the last word.
+
+    edge-tts pads every clip to a minimum length with silence: a two word line and
+    a five word line both came back at 1.87 s. The mp3's own duration therefore says
+    nothing about where the words end, and the six second budget has to be planned
+    against the speech. The tail is measured from the samples and cut 0.10 s after
+    the last one above the floor.
+    """
+    raw = out_wav + ".raw.wav"
+    subprocess.run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", mp3,
+                    "-ac", "1", "-ar", str(sr), raw], check=True)
+    with wave.open(raw) as w:
+        data = array("h")
+        data.frombytes(w.readframes(w.getnframes()))
+    os.remove(raw)
+    floor = 500  # about -36 dBFS, above the encoder's noise on silence
+    last = 0
+    for i in range(len(data) - 1, -1, -1):
+        if abs(data[i]) > floor:
+            last = i
+            break
+    cut = min(len(data), last + int(0.10 * sr))
+    with wave.open(out_wav, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(data[:cut].tobytes())
+    return cut / sr
+
+
 def stage_tts():
     os.makedirs(TTS, exist_ok=True)
     edge = os.path.join(WORKSPACE_ROOT, ".local/bin/edge-tts")
     times = {}
-    cursor = LINES[0][2]
-    for i, (sid, text, start) in enumerate(LINES):
+    for sid, text, start in LINES:
         mp3 = os.path.join(TTS, sid + ".mp3")
         if not os.path.exists(mp3) or os.path.getsize(mp3) < 1000:
             for attempt in range(6):
-                r = subprocess.run([edge, "--voice", "en-US-AndrewNeural", "--rate=+10%",
+                r = subprocess.run([edge, "--voice", VOICE, "--rate=" + RATE,
                                     "--text", text, "--write-media", mp3],
                                    capture_output=True, text=True)
                 if r.returncode == 0 and os.path.getsize(mp3) > 1000:
                     break
+                print("  retry", attempt + 1, (r.stderr or "").strip()[-90:], flush=True)
+                time.sleep(2 + attempt)
             else:
                 raise SystemExit("TTS failed: " + text)
-        d = round(probe_duration(mp3), 3)
-        at = cursor if start is None else start
-        times[sid] = {"start": round(at, 3), "dur": d, "text": text}
-        cursor = at + d + 0.18
+        d = round(speech_wav(mp3, os.path.join(TTS, sid + ".voice.wav")), 3)
+        times[sid] = {"start": round(start, 3), "dur": d, "text": text}
         print(sid, times[sid], flush=True)
     last_end = max(v["start"] + v["dur"] for v in times.values())
     if last_end > TOTAL - 0.10:
@@ -120,8 +155,7 @@ def stage_render():
     # captions carry the three beats and the main cut's narration starts at six
     # seconds. When the three mp3s exist, their measured timings place the words.
     have_voice = os.path.exists(TIMES) and all(
-        os.path.exists(os.path.join(TTS, sid + ".mp3"))
-        and os.path.getsize(os.path.join(TTS, sid + ".mp3")) > 1000 for sid, _, _ in LINES)
+        os.path.exists(os.path.join(TTS, sid + ".voice.wav")) for sid, _, _ in LINES)
     times = json.load(open(TIMES)) if have_voice else {}
     # 1. plates to 1920x1080
     os.makedirs(os.path.join(WORK, "intro-plates"), exist_ok=True)
@@ -162,9 +196,9 @@ def stage_render():
     n = int(TOTAL * sr)
     buf = array("h", bytes(2 * 2 * n))
     for sid, text, start in (LINES if have_voice else []):
-        mp3 = os.path.join(TTS, sid + ".mp3")
-        wv = mp3 + ".mix.wav"
-        subprocess.run([FF, "-y", "-loglevel", "error", "-i", mp3, "-af",
+        voice = os.path.join(TTS, sid + ".voice.wav")
+        wv = voice + ".swap.wav"
+        subprocess.run([FF, "-y", "-loglevel", "error", "-i", voice, "-af",
                         "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", str(sr), "-ac", "2", wv],
                        check=True)
         with wave.open(wv) as w:

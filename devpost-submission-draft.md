@@ -128,7 +128,7 @@ to reuse it.
 ## [form] Links
 
 - Repository: https://github.com/luke-shin-ai/edi820-workbench (public GitHub, Apache-2.0, `.kiro/` at the root)
-- Video: https://youtu.be/qqspAG5b7rI (public, 2 minutes 46.96 seconds / 166.96 s, recorded 2026-12-02, 1920x1080 30 fps, English narration, burned-in English captions, and an English subtitle track published in the player; it opens on six seconds of original voxel art, with the running page from 0:06. The 2026-11-27 cut at youtu.be/65xfo3u-DaU and the 2026-11-22 cut at youtu.be/rncG1wwqTAM are unlisted)
+- Video: https://youtu.be/1_-7Auug7-s (public, 2 minutes 46.96 seconds / 166.96 s, recorded 2026-12-02, 1920x1080 30 fps, English narration, burned-in English captions, and an English subtitle track published in the player; it opens on six narrated seconds of original voxel art, with the running page from 0:06. The 2026-12-02 upload with a silent opening at youtu.be/qqspAG5b7rI is private, the 2026-11-27 cut at youtu.be/65xfo3u-DaU and the 2026-11-22 cut at youtu.be/rncG1wwqTAM are unlisted)
 - Working application: https://luke-shin-ai.github.io/edi820-workbench/demo/ , the static build in
   `docs/demo/index.html` ("Runs in this tab"). It is the same engine compiled for the browser, so
   nothing is uploaded and the verdict still comes from code. The local server build
