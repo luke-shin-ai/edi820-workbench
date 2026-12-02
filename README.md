@@ -61,8 +61,10 @@ Verdicts: `PASS` (every check agreed), `INCOMPLETE` (a parse issue left bytes un
 
 ```bash
 npm run build:static                  # regenerate docs/demo from src/static
-python3 scripts/check-static.py       # Chromium at 1920: every scenario's fingerprint must equal the CLI's (needs `python3 -m pip install playwright && playwright install chromium`)
+python3 scripts/check-static.py       # static pass always, Chromium at 1920 when this host can run it (needs `python3 -m pip install playwright && playwright install chromium`)
 ```
+
+On a host without Playwright, or where Chromium cannot start (a bare Colab runtime has no sandbox flag and lacks `libnss3`), the static pass still checks the shipped files, both pages, every local reference, the bundled JavaScript and the caption file, prints `[SKIP]` with the reason, and exits 0. Add `--require-browser` to turn that skip into a failure.
 
 ## Run it
 

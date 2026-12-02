@@ -25,19 +25,37 @@ video plate). From the repository root, after `npm install && npm run build:stat
 Nothing in here depends on where the repository is checked out: paths are taken from this
 file's own location (2026-11-27). A machine whose Chromium needs extra system libraries can
 still prefix the same command with its own LD_LIBRARY_PATH.
+
+Two passes since 2026-12-02. The static pass needs no browser: it checks the shipped files,
+parses both pages, resolves every local reference and parses the bundled JavaScript with Node.
+The browser pass then does all of the above in a real Chromium. On a host without Playwright,
+and on a host where Chromium dies at launch (a plain Colab runtime has no sandbox flag and
+misses shared libraries), the static pass still finishes, the browser pass prints `[SKIP]` with
+the reason and the run exits 0. `--require-browser` turns either skip into a failure, which is
+what a machine that must prove the browser build should use.
 """
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import threading
 import time
 from datetime import date, timedelta
 from functools import partial
+from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+# Playwright is imported for the browser pass only. A plain Colab runtime does not have it, and
+# that must not stop the static pass from running (2026-12-02).
+try:
+    from playwright.sync_api import sync_playwright
+    PLAYWRIGHT_IMPORT_ERROR = None
+except ImportError as exc:
+    sync_playwright = None
+    PLAYWRIGHT_IMPORT_ERROR = exc
 
 # The repository root is this file's parent's parent, so a fresh clone runs anywhere.
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,6 +75,55 @@ WINDOW = ("2026-11-18", "2026-11-20")
 WAIVER_EXPIRY = (date.today() + timedelta(days=30)).isoformat()
 # Only used on a host that keeps its own Node outside PATH; a normal clone uses the PATH one.
 LOCAL_NODE_BIN = Path("/workspace/.toolchain/node-v22.23.5-linux-x64/bin")
+
+# Chromium inside a container needs these. Without a sandbox flag and the shared-memory
+# override the browser closes at launch with TargetClosedError on a plain Colab runtime
+# (2026-12-02). The scale factor stays so the screenshots keep their 1:1 pixels.
+BROWSER_ARGS = [
+    "--no-sandbox",
+    "--disable-setuid-sandbox",
+    "--disable-dev-shm-usage",
+    "--force-device-scale-factor=1",
+]
+
+SKIP_NO_PLAYWRIGHT = (
+    "[SKIP] playwright not installed (run 'pip install playwright && playwright install chromium' "
+    "for browser checks)"
+)
+SKIP_NO_LAUNCH = "[SKIP] playwright browser launch failed in this environment"
+SKIP_NO_NPX = "[SKIP] npx is not on PATH, so the browser pass could not compare the tab against the CLI"
+REQUIRE_BROWSER = False
+
+# The ids the browser pass reaches by selector. Their presence is checked on the markup, so a
+# build that drops one fails in the static pass instead of half way through a browser run.
+PAGE_IDS = [
+    "status",
+    "scenarios",
+    "findings",
+    "records",
+    "cOpen",
+    "cMatched",
+    "cDet",
+    "cFind",
+    "chain",
+    "verifyOut",
+    "guideLine",
+    "heroPlain",
+    "guideActions",
+    "evidenceNote",
+    "dropFile",
+    "dropCopybook",
+    "btnDrop",
+    "l4owner",
+    "l4reason",
+    "l4control",
+    "l4expires",
+    "btnWaive",
+    "l4table",
+    "btnRelease",
+    "btnVerify",
+    "toast",
+]
 
 SCENARIOS = {
     "S1": dict(payment="820-good.txt", copybook="820.cpy", bank="823-bank.txt", bank_copybook="823.cpy"),
@@ -80,6 +147,171 @@ def check(label, condition, detail=""):
     print(("  ok   " if condition else "  FAIL ") + label + (f" - {detail}" if detail else ""))
     if not condition:
         failures.append(label)
+
+
+class PageScan(HTMLParser):
+    """Collects one page's ids and local references, with no browser involved."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.has_doctype = False
+        self.ids = []
+        self.refs = []
+
+    def handle_decl(self, decl):
+        if decl.strip().lower().startswith("doctype"):
+            self.has_doctype = True
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if values.get("id"):
+            self.ids.append(values["id"])
+        for attr in ("src", "href"):
+            if values.get(attr):
+                self.refs.append((tag, attr, values[attr]))
+
+
+def scan_page(path):
+    """Parse one page. Returns (scan, error text or None)."""
+    scan = PageScan()
+    try:
+        scan.feed(path.read_text(encoding="utf-8"))
+        scan.close()
+    except Exception as exc:  # a truncated or unreadable page is exactly what this catches
+        return scan, f"{type(exc).__name__}: {exc}"
+    return scan, None
+
+
+def local_target(base, value):
+    """The file a local href or src points at, or None when the reference is not local.
+
+    A directory reference resolves to its index.html, which is what the static server serves,
+    and a root-relative path is taken from docs/, the directory GitHub Pages publishes.
+    """
+    value = value.strip()
+    if not value or value.startswith(("#", "data:", "mailto:", "http:", "https:", "javascript:")):
+        return None
+    value = value.split("#")[0].split("?")[0]
+    if not value:
+        return None
+    target = (ROOT / "docs" / value.lstrip("/")) if value.startswith("/") else (base / value)
+    target = target.resolve()
+    return target / "index.html" if target.is_dir() else target
+
+
+def unresolved_refs(scan, base):
+    """Local references of one page that point at nothing on disk."""
+    missing = []
+    for _, _, value in scan.refs:
+        target = local_target(base, value)
+        if target is not None and not target.is_file():
+            missing.append(value)
+    return sorted(set(missing))
+
+
+def node_binary():
+    found = shutil.which("node")
+    if found is None and (LOCAL_NODE_BIN / "node").is_file():
+        found = str(LOCAL_NODE_BIN / "node")
+    return found
+
+
+def run_static_checks():
+    """What the files alone can establish: what shipped, both pages, links, bundled JS."""
+    print("static pass: shipped files, both pages, their links and the bundled JavaScript")
+    demo_page = ROOT / "docs/demo/index.html"
+    demo_bundle = ROOT / "docs/demo/bundle.js"
+    landing_page = ROOT / "docs/index.html"
+
+    check(
+        "docs/demo/index.html is the built page",
+        demo_page.is_file() and demo_page.stat().st_size > 5000,
+        f"{demo_page.stat().st_size if demo_page.is_file() else 0} bytes",
+    )
+    check(
+        "docs/demo/bundle.js is the built engine",
+        demo_bundle.is_file() and demo_bundle.stat().st_size > 50000,
+        f"{demo_bundle.stat().st_size if demo_bundle.is_file() else 0} bytes",
+    )
+
+    scan, error = scan_page(demo_page) if demo_page.is_file() else (None, "page is missing")
+    parsed = scan is not None and error is None and scan.has_doctype
+    check(
+        "the demo page parses as HTML with a doctype",
+        parsed,
+        "" if parsed else (error or "no doctype"),
+    )
+    if scan is not None:
+        duplicates = sorted({i for i in scan.ids if scan.ids.count(i) > 1})
+        check("the demo page has no duplicate ids", not duplicates, ", ".join(duplicates))
+        missing = [i for i in PAGE_IDS if i not in scan.ids]
+        check(
+            "every id the browser pass reaches exists in the markup",
+            not missing,
+            ", ".join(missing),
+        )
+        icons = [v for t, a, v in scan.refs if t == "link" and a == "href" and v.strip() == "data:,"]
+        check(
+            "the page carries its own icon, so no browser fetches /favicon.ico",
+            bool(icons),
+            "link rel=icon href=data:," if icons else "no data: icon link",
+        )
+        missing_refs = unresolved_refs(scan, ROOT / "docs/demo")
+        check(
+            "every local reference in the demo page resolves on disk",
+            not missing_refs,
+            ", ".join(missing_refs[:4]),
+        )
+
+    landing, landing_error = scan_page(landing_page) if landing_page.is_file() else (None, "page is missing")
+    landing_parsed = landing is not None and landing_error is None and landing.has_doctype
+    check(
+        "the landing page parses as HTML with a doctype",
+        landing_parsed,
+        "" if landing_parsed else (landing_error or "no doctype"),
+    )
+    if landing is not None:
+        landing_text = landing_page.read_text(encoding="utf-8")
+        missing_refs = unresolved_refs(landing, ROOT / "docs")
+        check(
+            "every local reference in the landing page resolves on disk",
+            not missing_refs,
+            ", ".join(missing_refs[:4]),
+        )
+        check(
+            "the landing page points at the live demo and the current cut",
+            "./demo/" in landing_text and "1_-7Auug7-s" in landing_text,
+            "fallback page keeps both links",
+        )
+
+    node = node_binary()
+    if node is None:
+        print("  skip docs/demo/bundle.js was not parsed: node is not on PATH")
+    else:
+        proc = subprocess.run([node, "--check", str(demo_bundle)], capture_output=True, text=True)
+        first_line = (proc.stderr.strip().splitlines() or [""])[0]
+        check(
+            "docs/demo/bundle.js parses as JavaScript",
+            proc.returncode == 0,
+            first_line,
+        )
+
+    for name, floor in (
+        ("docs/images/kiroween-resurrection-banner.png", 100000),
+        ("demo-video/820-demo-en.srt", 1000),
+        ("demo-video/youtube-description-2026-12-02.txt", 200),
+    ):
+        path = ROOT / name
+        check(
+            f"{name} is present",
+            path.is_file() and path.stat().st_size >= floor,
+            f"{path.stat().st_size if path.is_file() else 0} bytes",
+        )
+
+    captions = ROOT / "demo-video/820-demo-en.srt"
+    if captions.is_file():
+        cues = re.findall(r"\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}", captions.read_text(encoding="utf-8"))
+        check("the caption file carries timed cues", len(cues) >= 20, f"{len(cues)} cues")
 
 
 def serve():
@@ -116,7 +348,8 @@ def cli_fingerprint(spec):
     return report["verdict"]["status"], report["verdict"]["fingerprint"], len(report["verdict"]["findings"])
 
 
-def main():
+def browser_checks():
+    """The full Playwright pass. Returns False when Chromium itself could not start."""
     if not os.path.isfile(os.path.join(DEMO, "index.html")):
         print("docs/demo/index.html is missing: run `npm install && npm run build:static` first.")
         sys.exit(2)
@@ -124,7 +357,17 @@ def main():
     port = httpd.server_address[1]
     time.sleep(0.4)
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--force-device-scale-factor=1"])
+        try:
+            browser = p.chromium.launch(args=BROWSER_ARGS)
+        except Exception as exc:  # TargetClosedError, a missing shared library, a missing browser
+            detail = (str(exc).strip().splitlines() or [type(exc).__name__])[0]
+            print(f"{SKIP_NO_LAUNCH}: {detail}")
+            if REQUIRE_BROWSER:
+                print("  --require-browser was given, so this skip counts as a failure")
+            else:
+                print("  the static pass above already ran; pass --require-browser to fail instead of skip")
+            httpd.shutdown()
+            return False
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         console_errors = []
         page_errors = []
@@ -366,7 +609,7 @@ def main():
         browser.close()
 
         # A screenshot at a phone width, to show the page is not fixed to 1920.
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=BROWSER_ARGS)
         narrow = browser.new_page(viewport={"width": 430, "height": 900})
         narrow.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
         narrow.wait_for_function("window.demo && window.demo.state && window.demo.state.run")
@@ -374,6 +617,10 @@ def main():
         browser.close()
 
     httpd.shutdown()
+    return True
+
+
+def finish():
     print()
     if failures:
         print(f"{len(failures)} check(s) failed:")
@@ -381,6 +628,45 @@ def main():
             print(" -", item)
         sys.exit(1)
     print("all checks passed")
+    sys.exit(0)
+
+
+def main():
+    """The static pass always; the browser pass whenever this host can run Chromium.
+
+    `--require-browser` is for a machine that has to prove the browser build: a skip then
+    counts as a failure instead of a pass.
+    """
+    global REQUIRE_BROWSER
+    require_browser = "--require-browser" in sys.argv[1:]
+    REQUIRE_BROWSER = require_browser
+    unknown = [a for a in sys.argv[1:] if a != "--require-browser"]
+    if unknown:
+        print(f"unknown argument(s): {' '.join(unknown)}")
+        sys.exit(2)
+
+    run_static_checks()
+    if failures:
+        finish()
+
+    print()
+    print("browser pass: Chromium at 1920 against the CLI, when this host can run it")
+
+    def skipped(message):
+        print(message)
+        if require_browser:
+            failures.append(message + " (--require-browser was given)")
+        finish()
+
+    if sync_playwright is None:
+        skipped(SKIP_NO_PLAYWRIGHT)
+    if shutil.which("npx") is None:
+        skipped(SKIP_NO_NPX)
+
+    ran = browser_checks()
+    if not ran and require_browser:
+        failures.append(SKIP_NO_LAUNCH + " (--require-browser was given)")
+    finish()
 
 
 if __name__ == "__main__":
