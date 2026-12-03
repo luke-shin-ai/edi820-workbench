@@ -14,8 +14,8 @@ Form fields are marked **[form]**. The write-up answers are marked **[write-up]*
 
 ## [form] Elevator pitch (tagline)
 
-Read, reconcile and re-verify fixed-width 820/823 payment files (not ANSI X12) and BAI2 statements
-from their COBOL copybooks, with a verdict that never comes from a model.
+A 1980 bank payment format nobody can read any more, revived: 820/823 and BAI2 files read to the cent
+from the COBOL copybook, with a verdict from code, never from a model.
 
 ## [form] Category
 
@@ -100,7 +100,8 @@ byte-offset evidence, and an MCP server with five tools. The web screen has two 
 served locally on `127.0.0.1`. The other is a static, client-side build in `docs/demo` that runs
 the same parser, reconciler, BAI2 reader, explainer and register compiled for the browser, so a
 judge can click through the eight scenarios with no server at all, the two `REDEFINES` ones
-included.
+included. Under the first line a guide bar speaks as the program that kept these totals: "I kept
+both numbers for forty years and never subtracted one from the other."
 
 The BAI2 reader is checked against files banks publish themselves, not only against its own
 fixtures: the Westpac / Qvalent BAI2 NPP sample (27 records, 4,000,000.00 AUD) and the SouthState
@@ -108,6 +109,10 @@ Bank user guide sample (27 records, 20,042,948.00 USD) both parse with 0 issues,
 group and file trailers agree. Getting there fixed a real defect: the reader used to read only the
 first amount pair of an `03` record and to compare the `49` total against signed details, which no
 published file satisfies.
+
+Throughput, measured on the 2 vCPU Linux machine this was written on: `820 parse` reads 200,001
+records (20.2 MB) with 0 issues in 1.7 seconds, and 20,001 records (2.02 MB) with 0 issues in 0.15
+seconds, timed in process over three runs each.
 
 All sample data is synthetic, from a fictional company. No customer, bank or employer data is used.
 
@@ -383,6 +388,8 @@ narrates and a layer that proves.
 
 ## [form] Accomplishments
 
+- A parse of 200,001 records (20.2 MB) with 0 issues in 1.7 s, and of 20,001 records (2.02 MB) in
+  0.15 s, on a 2 vCPU machine; the two BAI2 files banks publish parse at 0 issues, trailers included.
 - 334 tests in 25 files, 31 of them properties over generated inputs, with a regression file for
   every failure the build found in itself, including a truncated record that used to reach `PASS` with zero
   findings (now `INCOMPLETE`, exit 2) and a `REDEFINES` record whose type byte was damaged in
@@ -460,9 +467,10 @@ numbers the command line prints.
 Five boundaries are stated here so a judge does not have to find them:
 
 1. **Scope of generation.** Kiro implemented layer 4 (the exception register, its CLI commands, its
-   MCP tool, 38 tests) from spec task T7.1 in one session. The earlier layers were built in this
-   workspace with the spec as the contract, alongside the CLI sessions and the steering files.
-   `EVIDENCE.md` marks which rows came from which session.
+   MCP tool) from spec task T7.1 in one session: 384 lines and 38 unit tests when that session
+   finished, at commit `d813a37`. The register is 501 lines and 40 unit tests today. The earlier
+   layers were built in this workspace with the spec as the contract, alongside the CLI sessions and
+   the steering files. `EVIDENCE.md` marks which rows came from which session.
 2. **The task hook.** It was unobserved until 2026-11-22: the T7.1 task was passed as a prompt
    rather than through the task runner, and the hook's trigger name was wrong. Now task T9.5 is set
    to `in_progress` and `completed` by Kiro's own `task_update` tool inside a `--mode spec` session,
