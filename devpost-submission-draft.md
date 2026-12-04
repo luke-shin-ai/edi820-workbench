@@ -22,8 +22,8 @@ instead of copying this file.
 
 ## [form] Elevator pitch (tagline)
 
-A 1980 bank payment format nobody can read any more, revived: 820/823 and BAI2 files read to the cent
-from the COBOL copybook, with a verdict from code, never from a model.
+A payment format from 1980 that nobody can read any more, revived: it reads the bank's file to the
+cent and refuses to guess. Built spec-first with Kiro.
 
 ## [form] Category
 
