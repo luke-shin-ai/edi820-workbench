@@ -6,6 +6,14 @@ section states the five boundaries this submission keeps on purpose.
 
 Form fields are marked **[form]**. The write-up answers are marked **[write-up]**.
 
+**This file is not the posted body.** The entry is submitted, and what a judge reads is the Devpost
+page itself. The text below is the working record the posting was edited from, and it has drifted
+from the page since: the posted body is captured in
+`evidence/devpost-about-as-posted-2026-11-26.md`, and the 2026-12-04 changes (tagline, ghost quote,
+throughput line, the 384 line qualifier) are recorded with before and after wording in
+`evidence/devpost-820-strategy-boost-2026-12-04.md`. Before any re-post, diff against the live page
+instead of copying this file.
+
 ---
 
 ## [form] Project name
@@ -348,26 +356,48 @@ copybook dialect page, which is the document a finance team would actually read 
 
 ### 9. What the video shows
 
-The public cut is two minutes 46.96 seconds (2:47), English narration and burned-in subtitles, no
-music. It opens on six seconds of original voxel art and reaches the running page at 0:06, not a
-terminal; README "Watch it" has its shot list.
-The shot list below describes the 2026-11-22 cut (2:55.30, 175.3 s), now unlisted, which this draft
-was written against:
+The public cut is two minutes 46.96 seconds (166.96 s), 1920x1080, English narration and burned-in
+subtitles, no music. It opens on six seconds of original voxel art and reaches the running page at
+0:06, not a terminal. This list is read from the built file: `demo-video/build/README.md` holds the
+plate of every shot and the command that captured it, and `demo-video/820-demo-en.srt` holds the 42
+cues.
 
-- **0:00 to 0:26** the hook log from a real session (a file save ran the tests, the stop hook
-  re-derived the newest verdict, and the task hook appended its own evidence row), then a replay of
-  the reviewer agent's MCP calls with the verdict and fingerprint the server returned.
-- **0:26** the product arrives on a copybook: this bank copybook gives one 100-byte area two
-  meanings, the payment and the trailer declared with `REDEFINES`, drawn with the compiler's own
-  byte ranges (2 to 101, twice) and the rule that picks one (`REC-TYPE` = P or T).
-- **0:41.9** a trailer record read through its own layout: `TOTAL-AMOUNT` at bytes 22 to 34, the
-  detail fields that share those bytes absent from the record.
-- **1:03.6** a PASS on ten payments totalling 1,284,550.00 USD, then a file with four defects and
-  the byte range behind each finding, then the BAI2 delta with its credits and debits named.
-- **1:50.9** a waiver in the exception register that leaves the verdict at FAIL, `verify`
-  re-deriving the same fingerprint, the suite as it stood then (311 cases, 31 of them properties),
-  and the session evidence:
-  including task 9.5 run through Kiro's task runner, where the task hook wrote the evidence row.
+- **0:00 to 0:06** the opening: three generated voxel stills, a tombstone carved 820, a spec beam,
+  the stone awake, with one spoken line each: "820. Dead since 1980.", "Kiro specs. Revived in
+  writing.", "Awake, to the cent."
+- **0:06 to 0:26** the browser, not a slide: scenario S3 on the static build, and the first line is
+  money, not code. The trailer declares 1,284,550.00 USD, the ten detail records sum to
+  1,284,450.00 USD, the difference is -100.00 USD, and the verdict is FAIL with 4 findings. Under
+  it the `COBOL GHOST` bar speaks the line about keeping both numbers for forty years and offers
+  `Open the total finding`.
+- **0:26 to 0:43** that tap shows the bytes instead of describing them: `AMOUNT S9(11)V99` at bytes
+  24 to 36 of payment record 10, lit in the third column, with the copybook field name and the
+  value as read.
+- **0:43 to 0:55** a person waives that finding with an owner, a reason, a compensating control and
+  an expiry. One hash-chained entry is appended and the verdict stays FAIL.
+- **1:00 to 1:21** the spec as a document: 33 EARS requirements, a design and a task list, task 7.1
+  with requirements 8.1 to 8.8, and the Kiro CLI session in which the implementer agent wrote the
+  register. The caption's "384 lines, 38 unit tests" is that session at commit `d813a37`; the
+  register is 501 lines and 40 unit tests today (see section 4).
+- **1:22 to 1:39** five steering files, with the money rule lit: amounts are `bigint` minor units
+  with a currency and never floats, and that rule reaches the parser, the reconciler and the
+  register.
+- **1:39 to 1:52** three hooks inside those sessions: a file save ran the tests, the stop hook
+  re-derived the newest verdict and compared its fingerprint, and every firing is a line in the
+  committed log.
+- **1:52 to 2:05** the bank copybook: one 100-byte area with two meanings, the payment and the
+  trailer declared with `REDEFINES`, and the type byte that picks the layout.
+- **2:06 to 2:16** a BAI2 statement with its own layout and no copybook: one credit missing and a
+  25.00 USD bank fee, and the delta names both parts.
+- **2:16 to 2:27** `820 verify` re-derives the verdict from the recorded inputs, prints the same
+  fingerprint and leaves the report file untouched.
+- **2:27 to 2:37** `npx vitest run`: 334 tests in 25 files, 31 of them properties, and a truncated
+  record that used to pass with zero findings now reports INCOMPLETE and exits non-zero.
+- **2:38 to 2:46** the closing line and the end card with the repository and Pages URLs.
+
+The 2026-11-22 cut (2:55.30) this draft was first written against is unlisted. It opened on the
+hook log and its caption numbers describe that cut, not this one. The 2026-11-27 cut is unlisted
+too, and the 2026-12-02 upload without the opening is private.
 
 ---
 

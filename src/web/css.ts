@@ -38,6 +38,8 @@ export const PAGE_CSS = `
   .strip { display: flex; gap: 6px; align-items: center; padding: 4px 16px; font-size: 11.5px; flex-wrap: wrap; }
   .strip.top { background: #10241a; border-bottom: 1px solid #1d3b2b; }
   .strip.bottom { background: #2a2010; border-top: 1px solid #4a3a16; position: sticky; bottom: 0; z-index: 5; }
+  .strip.not { background: #161a1d; border-top: 1px solid #2a333a; }
+  .strip.not .tag { color: #b9c9d8; }
   .strip.open { align-items: flex-start; }
   .strip .tag { font-weight: 700; letter-spacing: 0.06em; font-size: 10px; text-transform: uppercase; white-space: nowrap; }
   .strip.top .tag { color: #57c477; }

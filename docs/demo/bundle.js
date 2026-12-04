@@ -3264,6 +3264,7 @@ ${draft.suggestedFix}`, finding);
   }
   function wire() {
     wireStrip("strip-top");
+    wireStrip("strip-not");
     wireStrip("strip-bottom");
     wireStrip("strip-kiro");
     el("scenarios").addEventListener("click", (event) => {

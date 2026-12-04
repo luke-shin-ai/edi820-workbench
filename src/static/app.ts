@@ -570,6 +570,7 @@ function renderVerify(identical: boolean, note: string): void {
 
 function wire(): void {
   wireStrip('strip-top');
+  wireStrip('strip-not');
   wireStrip('strip-bottom');
   wireStrip('strip-kiro');
 

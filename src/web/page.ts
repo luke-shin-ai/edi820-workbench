@@ -39,6 +39,7 @@ ${PAGE_CSS}
   .guide .guide-line { font-size: 13px; color: #f3e7cd; }
   .guide .guide-line b { font-family: var(--mono); color: #ffffff; font-weight: 600; }
   .guide .guide-note { font-size: 11px; color: #a99672; }
+  .guide .guide-note b { color: #d8c39a; font-weight: 600; }
   .guide .guide-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .guide .guide-actions button { padding: 5px 10px; font-size: 11.5px; border-color: #6b5424; color: #e2b33c; }
   .guide .guide-actions button:hover { border-color: #e2b33c; color: #f3e7cd; }
@@ -55,7 +56,7 @@ ${PAGE_CSS}
   <span class="ghost-tag">COBOL GHOST</span>
   <div class="guide-body">
     <div class="guide-line" id="guideLine" role="status" aria-live="polite">waking the program that kept these totals</div>
-    <div class="guide-note">Fixed-width 820/823 payment files and BAI2 statements, not the ANSI X12 transaction set (ST*820). The same line the public demo speaks, over the run on this screen.</div>
+    <div class="guide-note"><b>What is this?</b> A 1980 bank payment file, read to the cent by the copybook that describes it. The same line the public demo speaks, over the run on this screen.</div>
   </div>
   <div class="guide-actions"><button type="button" id="guideGo">Sample FAIL</button></div>
 </div>
@@ -132,6 +133,7 @@ ${PAGE_CSS}
   </section>
 </main>
 
+<div class="strip not" id="strip-not"><span class="tag">What this is not</span><span class="item brief">not the ANSI X12 transaction set (ST*820), not a COBOL translator, not a payment receipt</span><button type="button" class="strip-toggle" aria-expanded="false">Show all (3)</button><div class="strip-items"><span class="item">Not the ANSI X12 transaction set: the input is a positional file with its copybook, or a BAI2 statement. A delimited ANSI X12 transaction set (ST*820*...~), which carries the same 820/823 numbers, is not parsed: there is no segment parser in this build and it is a roadmap item.</span><span class="item">Not a COBOL translator: it reads the file the copybook describes and never converts COBOL source code.</span><span class="item">Not a payment receipt: an 823 is read here as the bank side remittance and lockbox confirmation, not as a receipt saying a payment was made.</span></div></div>
 <div class="strip bottom" id="strip-bottom"><span class="tag">Not guaranteed: a human decides</span><span class="item brief">6 limits: legal adequacy, exception sign-off, unmodelled clauses, source authenticity, ANSI X12 transaction sets, tamper proof history</span><button type="button" class="strip-toggle" aria-expanded="false">Show all (6)</button><div class="strip-items"><span class="item">loading...</span></div></div>
 
 <script>
@@ -171,6 +173,7 @@ ${PAGE_CSS}
     });
   }
   wireStrip('strip-top');
+  wireStrip('strip-not');
   wireStrip('strip-bottom');
 
   function fillSelect(select, items, placeholder) {
